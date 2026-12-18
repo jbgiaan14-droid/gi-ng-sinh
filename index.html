@@ -237,50 +237,9 @@ function frame(now){
     const w=cw*(.5+.46*L),h=ch*(.4+.42*L);ctx.fillStyle=colr(r|0,gg|0,b|0);ctx.fillRect(ox+x*cw+(cw-w)/2,oy+j*ch+(ch-h)/2,w,h)}
   ctx.globalAlpha=1;requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-// ===== AUDIO: nhạc Giáng sinh tổng hợp bằng Web Audio =====
-let audioCtx=null,audioOn=false,masterGain=null,musicTimer=null;
-
-function initAudio(){
-  if(audioCtx)return;
-  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-  masterGain=audioCtx.createGain();
-  masterGain.gain.value=0.18;
-  masterGain.connect(audioCtx.destination);
-}
-
-// Nốt nhạc: tần số
-const NOTE={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.00,A4:440.00,B4:493.88,
-C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880.00,B5:987.77};
-
-// Giai điệu Jingle Bells (đơn giản)
-const MELODY=[
-  ['E4',.5],['E4',.5],['E4',1],['E4',.5],['E4',.5],['E4',1],
-  ['E4',.5],['G4',.5],['C4',.75],['D4',.25],['E4',2],
-  ['F4',.5],['F4',.5],['F4',.75],['F4',.25],['F4',.5],['E4',.5],['E4',.5],['E4',.25],['E4',.25],
-  ['E4',.5],['D4',.5],['D4',.5],['E4',.5],['D4',1],['G4',1]
-];
-
-function playNote(freq,dur,when,vol=0.5){
-  if(!audioCtx)return;
-  const osc=audioCtx.createOscillator();
-  const g=audioCtx.createGain();
-  osc.type='triangle';
-  osc.frequency.value=freq;
-  g.gain.setValueAtTime(0,when);
-  g.gain.linearRampToValueAtTime(vol,when+0.02);
-  g.gain.exponentialRampToValueAtTime(0.001,when+dur);
-  osc.connect(g);g.connect(masterGain);
-  osc.start(when);osc.stop(when+dur+0.05);
-}
-
-function playBells(){
-  if(!audioCtx||!audioOn)return;
-  let t=audioCtx.currentTime+0.1;
-  const beat=0.32; // tốc độ
-  MELODY.forEach(([n,d])=>{
-    playNote(NOTE[n]||440,d*beat*2,t,0.4);
-    t+=d*beat*2;
-  });
+</script>
+</body>
+</html>
 // ===== NHẠC NỀN =====
 const bgm = new Audio('chang-giong-giang-sinh.mp3');
 bgm.loop = true;
@@ -297,6 +256,8 @@ btn.onclick = e => {
   audioOn = !audioOn;
 };
 document.body.appendChild(btn);
-</script>
-</body>
-</html>
+
+// Reset nhạc khi chạm màn hình
+addEventListener('pointerdown', () => {
+  if (audioOn) { bgm.currentTime = 0; bgm.play().catch(()=>{}); }
+});
